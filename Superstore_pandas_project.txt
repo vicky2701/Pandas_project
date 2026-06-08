@@ -1,0 +1,106 @@
+#STEP 1: Import Libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+plt.show()
+#STEP 2: Load Dataset
+data = pd.read_csv(r"C:\Users\admin\Downloads\Superstore.csv", encoding='latin1')
+
+df = pd.DataFrame(data)
+
+print("First 5 Rows")
+print(df.head())
+
+#STEP 3: Basic Data Exploration
+print("Dataset Information")
+df.info()
+print("Missing Values")
+print(df.isnull().sum())
+print("Statistical Summary")
+print(df.describe())
+#STEP 4: Data Cleaning
+# Convert Order Date to datetime
+df['Order Date'] = pd.to_datetime(df['Order Date'])
+
+# Remove duplicates
+df.drop_duplicates(inplace=True)
+
+print("Duplicates removed")
+
+#STEP 5: NumPy Operations
+sales_array = np.array(df['Sales'])
+
+print("Average Sales:", np.mean(sales_array))
+print("Maximum Sales:", np.max(sales_array))
+print("Minimum Sales:", np.min(sales_array))
+print("Standard Deviation:", np.std(sales_array))
+
+#STEP 6: Total Business Performance
+total_sales = df['Sales'].sum()
+total_profit = df['Profit'].sum()
+total_quantity = df['Quantity'].sum()
+
+print("Total Sales:", total_sales)
+print("Total Profit:", total_profit)
+print("Total Quantity Sold:", total_quantity)
+#STEP 7: Category Wise Analysis
+category_sales = df.groupby('Category')['Sales'].sum()
+category_profit = df.groupby('Category')['Profit'].sum()
+
+print(category_sales)
+print(category_profit)
+#Visualization
+category_sales.plot(kind='bar', title="Sales by Category")
+plt.ylabel("Sales")
+plt.show()
+
+category_profit.plot(kind='bar', title="Profit by Category")
+plt.ylabel("Profit")
+plt.show()
+
+#STEP 8: Sub Category Profit Analysis
+sub_profit = df.groupby('Sub-Category')['Profit'].sum().sort_values()
+
+print(sub_profit)
+#Visualization
+sub_profit.plot(kind='barh', figsize=(8,6), title="Profit by Sub Category")
+plt.show()
+
+#STEP 9: Region Analysis
+region_data = df.groupby('Region')[['Sales','Profit']].sum()
+
+print(region_data)
+#Visualization
+region_data.plot(kind='bar', figsize=(8,5))
+plt.title("Sales and Profit by Region")
+plt.show()
+
+#STEP 10: Segment Analysis
+segment_profit = df.groupby('Segment')['Profit'].sum()
+
+print(segment_profit)
+#Visualization
+segment_profit.plot(kind='pie', autopct='%1.1f%%', title="Profit by Segment")
+plt.ylabel("")
+plt.show()
+
+#STEP 11: Profit Margin Analysis
+df['Profit_Margin'] = (df['Profit'] / df['Sales']) * 100
+
+high_profit_products = df[df['Profit_Margin'] > 30]
+
+print("High Profit Products")
+print(high_profit_products[['Product Name','Profit_Margin']].head())
+
+loss_products = df[df['Profit'] < 0]
+
+print("Loss Making Products")
+print(loss_products[['Product Name','Profit']].head())
+
+#STEP 12: Correlation Heatmap
+plt.figure(figsize=(6,4))
+sns.heatmap(df[['Sales','Profit','Quantity','Discount']].corr(), annot=True)
+plt.title("Feature Correlation")
+plt.show()
+
